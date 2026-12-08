@@ -1,256 +1,207 @@
 /* ============================================================
-   SONU H N — PORTFOLIO v2.0 — script.js
-   Features: Preloader, Custom Cursor, Theme Toggle (persisted),
-   Navbar scroll + active links, Hamburger Menu, Typing Effect,
-   Scroll Reveal, Skill Bar Animations, Tabs, Contact Form
-   Validation, Scroll-to-Top
+   SONU H N — PORTFOLIO v2.1 — script.js
    ============================================================ */
- 
+
 document.addEventListener("DOMContentLoaded", () => {
- 
-  /* ===== PRELOADER ===== */
-  const preloader = document.getElementById("preloader");
-  window.addEventListener("load", () => {
-    setTimeout(() => preloader.classList.add("hidden"), 600);
-  });
- 
-  /* ===== THEME TOGGLE (persisted) ===== */
-  const themeBtn = document.getElementById("theme-toggle");
-  const themeIcon = document.getElementById("theme-icon");
- 
-  const applySavedTheme = () => {
-    const saved = localStorage.getItem("theme");
-    if (saved === "light") {
-      document.body.classList.add("light-mode");
-      themeIcon.className = "fas fa-sun";
-    } else {
-      document.body.classList.remove("light-mode");
-      themeIcon.className = "fas fa-moon";
-    }
+  const get = (id) => document.getElementById(id);
+
+  /* Hide the preloader even if the load event already fired. */
+  const preloader = get("preloader");
+  const hidePreloader = () => window.setTimeout(() => preloader?.classList.add("hidden"), 350);
+  if (document.readyState === "complete") hidePreloader();
+  else window.addEventListener("load", hidePreloader, { once: true });
+
+  /* Theme preference, with a safe fallback if storage is unavailable. */
+  const themeBtn = get("theme-toggle");
+  const themeIcon = get("theme-icon");
+  const setTheme = (theme) => {
+    const isLight = theme === "light";
+    document.body.classList.toggle("light-mode", isLight);
+    if (themeIcon) themeIcon.className = isLight ? "fas fa-sun" : "fas fa-moon";
+    themeBtn?.setAttribute("aria-pressed", String(isLight));
   };
-  applySavedTheme();
- 
-  themeBtn.addEventListener("click", () => {
-    const isLight = document.body.classList.toggle("light-mode");
-    themeIcon.className = isLight ? "fas fa-sun" : "fas fa-moon";
-    localStorage.setItem("theme", isLight ? "light" : "dark");
+  let savedTheme = "dark";
+  try { savedTheme = localStorage.getItem("theme") || "dark"; } catch { /* Storage may be disabled. */ }
+  setTheme(savedTheme);
+  themeBtn?.addEventListener("click", () => {
+    const nextTheme = document.body.classList.contains("light-mode") ? "dark" : "light";
+    setTheme(nextTheme);
+    try { localStorage.setItem("theme", nextTheme); } catch { /* Keep the current theme for this visit. */ }
   });
- 
-  /* ===== CUSTOM CURSOR ===== */
-  const cursorDot  = document.getElementById("cursorDot");
-  const cursorRing = document.getElementById("cursorRing");
- 
-  if (window.innerWidth > 768) {
-    document.addEventListener("mousemove", (e) => {
-      cursorDot.style.left  = e.clientX + "px";
-      cursorDot.style.top   = e.clientY + "px";
-      cursorRing.style.left = e.clientX + "px";
-      cursorRing.style.top  = e.clientY + "px";
+
+  /* Custom cursor */
+  const cursorDot = get("cursorDot");
+  const cursorRing = get("cursorRing");
+  if (cursorDot && cursorRing && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    document.addEventListener("pointermove", (event) => {
+      cursorDot.style.left = `${event.clientX}px`;
+      cursorDot.style.top = `${event.clientY}px`;
+      cursorRing.style.left = `${event.clientX}px`;
+      cursorRing.style.top = `${event.clientY}px`;
     });
- 
-    document.querySelectorAll("a, button, .project-card, .skill-item, .about-card, .contact-item").forEach(el => {
-      el.addEventListener("mouseenter", () => cursorRing.classList.add("hovering"));
-      el.addEventListener("mouseleave", () => cursorRing.classList.remove("hovering"));
+    document.querySelectorAll("a, button, .project-card, .skill-item, .about-card, .contact-item").forEach((element) => {
+      element.addEventListener("pointerenter", () => cursorRing.classList.add("hovering"));
+      element.addEventListener("pointerleave", () => cursorRing.classList.remove("hovering"));
     });
   }
- 
-  /* ===== NAVBAR: scroll state + active link ===== */
-  const navbar   = document.getElementById("navbar");
+
+  /* Navbar state, active section, and back-to-top control. */
+  const navbar = get("navbar");
+  const scrollTopBtn = get("scroll-top");
   const sections = document.querySelectorAll("section[id]");
   const navLinks = document.querySelectorAll(".nav-link");
- 
   const onScroll = () => {
-    // scrolled class
-    navbar.classList.toggle("scrolled", window.scrollY > 30);
- 
-    // active link
+    navbar?.classList.toggle("scrolled", window.scrollY > 24);
     let current = "";
-    sections.forEach(sec => {
-      if (window.scrollY >= sec.offsetTop - 120) current = sec.getAttribute("id");
+    sections.forEach((section) => {
+      if (window.scrollY >= section.offsetTop - 140) current = section.id;
     });
-    navLinks.forEach(link => {
-      link.classList.toggle("active", link.getAttribute("href") === "#" + current);
-    });
- 
-    // scroll-to-top button
-    scrollTopBtn.classList.toggle("visible", window.scrollY > 400);
+    navLinks.forEach((link) => link.classList.toggle("active", link.getAttribute("href") === `#${current}`));
+    scrollTopBtn?.classList.toggle("visible", window.scrollY > 400);
   };
   window.addEventListener("scroll", onScroll, { passive: true });
- 
-  /* ===== HAMBURGER MENU ===== */
-  const menuToggle = document.getElementById("menu-toggle");
-  const navLinksEl = document.getElementById("nav-links");
- 
-  menuToggle.addEventListener("click", () => {
-    const isOpen = navLinksEl.classList.toggle("open");
+  onScroll();
+
+  /* Mobile navigation */
+  const menuToggle = get("menu-toggle");
+  const navLinksEl = get("nav-links");
+  const closeMenu = () => {
+    navLinksEl?.classList.remove("open");
+    menuToggle?.classList.remove("open");
+    menuToggle?.setAttribute("aria-expanded", "false");
+    menuToggle?.setAttribute("aria-label", "Open menu");
+  };
+  menuToggle?.setAttribute("aria-expanded", "false");
+  menuToggle?.addEventListener("click", () => {
+    const isOpen = navLinksEl?.classList.toggle("open") ?? false;
     menuToggle.classList.toggle("open", isOpen);
-    menuToggle.setAttribute("aria-expanded", isOpen);
+    menuToggle.setAttribute("aria-expanded", String(isOpen));
+    menuToggle.setAttribute("aria-label", isOpen ? "Close menu" : "Open menu");
   });
- 
-  // Close on link click
-  document.querySelectorAll(".nav-link").forEach(link => {
-    link.addEventListener("click", () => {
-      navLinksEl.classList.remove("open");
-      menuToggle.classList.remove("open");
+  navLinks.forEach((link) => link.addEventListener("click", closeMenu));
+  document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeMenu(); });
+
+  /* Typing effect */
+  const typingEl = get("typing");
+  if (typingEl) {
+    const words = ["Sonu H N", "a Developer", "a Creator", "a Problem Solver"];
+    let wordIndex = 0;
+    let charIndex = 0;
+    let deleting = false;
+    const type = () => {
+      const word = words[wordIndex];
+      charIndex += deleting ? -1 : 1;
+      typingEl.textContent = word.slice(0, charIndex);
+      let delay = deleting ? 55 : 105;
+      if (!deleting && charIndex === word.length) { deleting = true; delay = 1400; }
+      else if (deleting && charIndex === 0) { deleting = false; wordIndex = (wordIndex + 1) % words.length; delay = 280; }
+      window.setTimeout(type, delay);
+    };
+    type();
+  }
+
+  /* Reveal sections when they enter the viewport. */
+  const revealItems = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window) {
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("active");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    revealItems.forEach((item) => revealObserver.observe(item));
+  } else {
+    revealItems.forEach((item) => item.classList.add("active"));
+  }
+
+  /* Skill bars */
+  const animateSkillBars = (root) => root.querySelectorAll(".skill-fill").forEach((fill) => {
+    const width = Number(fill.dataset.width);
+    fill.style.width = `${Math.max(0, Math.min(100, width || 0))}%`;
+  });
+  const skillsSection = get("skills");
+  if (skillsSection && "IntersectionObserver" in window) {
+    const skillObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) { animateSkillBars(entry.target); observer.unobserve(entry.target); }
+      });
+    }, { threshold: 0.25 });
+    skillObserver.observe(skillsSection);
+  } else if (skillsSection) animateSkillBars(skillsSection);
+
+  /* Skills tabs */
+  const tabButtons = document.querySelectorAll(".tab-btn");
+  tabButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      tabButtons.forEach((tabButton) => {
+        const active = tabButton === button;
+        tabButton.classList.toggle("active", active);
+        tabButton.setAttribute("aria-selected", String(active));
+      });
+      document.querySelectorAll(".tab-content").forEach((panel) => panel.classList.remove("active"));
+      const panel = get(`tab-${button.dataset.tab}`);
+      if (panel) { panel.classList.add("active"); animateSkillBars(panel); }
     });
   });
- 
-  /* ===== TYPING EFFECT (loop) ===== */
-  const typingEl  = document.getElementById("typing");
-  const words     = ["Sonu H N", "a Developer", "a Creator", "a Problem Solver"];
-  let  wordIndex  = 0;
-  let  charIndex  = 0;
-  let  deleting   = false;
-  let  typeDelay  = 120;
- 
-  const type = () => {
-    const current = words[wordIndex];
-    if (!deleting) {
-      typingEl.textContent = current.substring(0, charIndex + 1);
-      charIndex++;
-      if (charIndex === current.length) {
-        deleting = true;
-        typeDelay = 1600;
-      } else {
-        typeDelay = 120;
-      }
-    } else {
-      typingEl.textContent = current.substring(0, charIndex - 1);
-      charIndex--;
-      if (charIndex === 0) {
-        deleting = false;
-        wordIndex = (wordIndex + 1) % words.length;
-        typeDelay = 300;
-      } else {
-        typeDelay = 60;
-      }
-    }
-    setTimeout(type, typeDelay);
+
+  scrollTopBtn?.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+  /* Client-side contact form validation. This does not send email without a form service. */
+  const form = get("contact-form");
+  const nameInput = get("name");
+  const emailInput = get("email");
+  const msgInput = get("message");
+  const formSuccess = get("formSuccess");
+  const setError = (input, errorId, message) => {
+    const error = get(errorId);
+    if (error) error.textContent = message;
+    input?.classList.toggle("invalid", Boolean(message));
+    input?.setAttribute("aria-invalid", String(Boolean(message)));
   };
-  type();
- 
-  /* ===== SCROLL REVEAL ===== */
-  const revealObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("active");
-        revealObserver.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.12 });
- 
-  document.querySelectorAll(".reveal").forEach(el => revealObserver.observe(el));
- 
-  /* ===== SKILL BAR ANIMATION ===== */
-  const skillObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.querySelectorAll(".skill-fill").forEach(fill => {
-          fill.style.width = fill.dataset.width + "%";
-        });
-        skillObserver.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.3 });
- 
-  const skillsSection = document.getElementById("skills");
-  if (skillsSection) skillObserver.observe(skillsSection);
- 
-  /* ===== SKILLS TABS ===== */
-  document.querySelectorAll(".tab-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
-      btn.classList.add("active");
-      const tab = document.getElementById("tab-" + btn.dataset.tab);
-      if (tab) {
-        tab.classList.add("active");
-        // Re-trigger skill fill for newly visible tab
-        tab.querySelectorAll(".skill-fill").forEach(fill => {
-          fill.style.width = "0";
-          setTimeout(() => { fill.style.width = fill.dataset.width + "%"; }, 50);
-        });
-      }
-    });
-  });
- 
-  /* ===== SCROLL TO TOP ===== */
-  const scrollTopBtn = document.getElementById("scroll-top");
-  scrollTopBtn.addEventListener("click", () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
- 
-  /* ===== CONTACT FORM VALIDATION ===== */
-  const form       = document.getElementById("contact-form");
-  const nameInput  = document.getElementById("name");
-  const emailInput = document.getElementById("email");
-  const msgInput   = document.getElementById("message");
-  const formSuccess = document.getElementById("formSuccess");
- 
-  const setError = (input, errId, msg) => {
-    document.getElementById(errId).textContent = msg;
-    input.classList.toggle("invalid", !!msg);
-  };
- 
-  const validateEmail = (val) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
- 
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
+  const validateEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+  form?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!nameInput || !emailInput || !msgInput) return;
     let valid = true;
- 
-    if (nameInput.value.trim().length < 2) {
-      setError(nameInput, "nameErr", "Please enter your name (at least 2 chars).");
-      valid = false;
-    } else {
-      setError(nameInput, "nameErr", "");
+    if (nameInput.value.trim().length < 2) { setError(nameInput, "nameErr", "Please enter your name (at least 2 characters)."); valid = false; }
+    else setError(nameInput, "nameErr", "");
+    if (!validateEmail(emailInput.value.trim())) { setError(emailInput, "emailErr", "Please enter a valid email address."); valid = false; }
+    else setError(emailInput, "emailErr", "");
+    if (msgInput.value.trim().length < 10) { setError(msgInput, "msgErr", "Message must be at least 10 characters."); valid = false; }
+    else setError(msgInput, "msgErr", "");
+    if (!valid) return;
+
+    const submitBtn = form.querySelector("button[type='submit']");
+    if (submitBtn) submitBtn.disabled = true;
+    if (formSuccess) {
+      formSuccess.classList.add("show");
+      formSuccess.setAttribute("role", "status");
+      formSuccess.innerHTML = '<i class="fas fa-info-circle"></i> Form validated. Connect an email service to send your message.';
     }
- 
-    if (!validateEmail(emailInput.value.trim())) {
-      setError(emailInput, "emailErr", "Please enter a valid email address.");
-      valid = false;
-    } else {
-      setError(emailInput, "emailErr", "");
-    }
- 
-    if (msgInput.value.trim().length < 10) {
-      setError(msgInput, "msgErr", "Message must be at least 10 characters.");
-      valid = false;
-    } else {
-      setError(msgInput, "msgErr", "");
-    }
- 
-    if (valid) {
-      // Simulate send (replace with EmailJS / Formspree for production)
-      const submitBtn = form.querySelector("button[type='submit']");
-      submitBtn.textContent = "Sending...";
-      submitBtn.disabled = true;
- 
-      setTimeout(() => {
-        form.reset();
-        formSuccess.classList.add("show");
-        submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Message';
-        submitBtn.disabled = false;
-        setTimeout(() => formSuccess.classList.remove("show"), 5000);
-      }, 1200);
-    }
+    form.reset();
+    [nameInput, emailInput, msgInput].forEach((input) => input.setAttribute("aria-invalid", "false"));
+    if (submitBtn) submitBtn.disabled = false;
+    window.setTimeout(() => formSuccess?.classList.remove("show"), 7000);
   });
- 
-  // Live validation clear on input
-  [nameInput, emailInput, msgInput].forEach(input => {
+  [nameInput, emailInput, msgInput].filter(Boolean).forEach((input) => {
     input.addEventListener("input", () => {
       input.classList.remove("invalid");
+      input.setAttribute("aria-invalid", "false");
     });
   });
- 
-  /* ===== SMOOTH ANCHOR SCROLL (fallback for older browsers) ===== */
-  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener("click", (e) => {
-      const target = document.querySelector(anchor.getAttribute("href"));
+
+  /* Ignore empty placeholder hrefs (href="#" would make querySelector throw). */
+  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+    anchor.addEventListener("click", (event) => {
+      const href = anchor.getAttribute("href");
+      if (!href || href === "#") return;
+      const target = document.getElementById(decodeURIComponent(href.slice(1)));
       if (target) {
-        e.preventDefault();
-        target.scrollIntoView({ behavior: "smooth" });
+        event.preventDefault();
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     });
   });
- 
 });
