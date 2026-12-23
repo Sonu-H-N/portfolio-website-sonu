@@ -19,6 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.classList.toggle("light-mode", isLight);
     if (themeIcon) themeIcon.className = isLight ? "fas fa-sun" : "fas fa-moon";
     themeBtn?.setAttribute("aria-pressed", String(isLight));
+    themeBtn?.setAttribute("aria-label", isLight ? "Switch to dark theme" : "Switch to light theme");
   };
   let savedTheme = "dark";
   try { savedTheme = localStorage.getItem("theme") || "dark"; } catch { /* Storage may be disabled. */ }
@@ -132,23 +133,39 @@ document.addEventListener("DOMContentLoaded", () => {
   } else if (skillsSection) animateSkillBars(skillsSection);
 
   /* Skills tabs */
-  const tabButtons = document.querySelectorAll(".tab-btn");
+  const tabButtons = Array.from(document.querySelectorAll(".tab-btn"));
   tabButtons.forEach((button) => {
     button.addEventListener("click", () => {
       tabButtons.forEach((tabButton) => {
         const active = tabButton === button;
         tabButton.classList.toggle("active", active);
         tabButton.setAttribute("aria-selected", String(active));
+        tabButton.setAttribute("tabindex", active ? "0" : "-1");
       });
-      document.querySelectorAll(".tab-content").forEach((panel) => panel.classList.remove("active"));
+      document.querySelectorAll(".tab-content").forEach((panel) => {
+        panel.classList.remove("active");
+        panel.hidden = true;
+      });
       const panel = get(`tab-${button.dataset.tab}`);
-      if (panel) { panel.classList.add("active"); animateSkillBars(panel); }
+      if (panel) { panel.hidden = false; panel.classList.add("active"); animateSkillBars(panel); }
+    });
+  });
+  tabButtons.forEach((button, index) => {
+    button.setAttribute("tabindex", index === 0 ? "0" : "-1");
+    button.addEventListener("keydown", (event) => {
+      if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+      event.preventDefault();
+      const currentIndex = tabButtons.indexOf(button);
+      const direction = event.key === "ArrowRight" ? 1 : -1;
+      const nextIndex = (currentIndex + direction + tabButtons.length) % tabButtons.length;
+      tabButtons[nextIndex].focus();
+      tabButtons[nextIndex].click();
     });
   });
 
   scrollTopBtn?.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 
-  /* Client-side contact form validation. This does not send email without a form service. */
+  /* Validate locally, then open the visitor's email app with a pre-filled draft. */
   const form = get("contact-form");
   const nameInput = get("name");
   const emailInput = get("email");
@@ -178,8 +195,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (formSuccess) {
       formSuccess.classList.add("show");
       formSuccess.setAttribute("role", "status");
-      formSuccess.innerHTML = '<i class="fas fa-info-circle"></i> Form validated. Connect an email service to send your message.';
+      formSuccess.innerHTML = '<i class="fas fa-envelope"></i> Opening your email app with this message...';
     }
+    const subject = encodeURIComponent(`Portfolio inquiry from ${nameInput.value.trim()}`);
+    const body = encodeURIComponent(`Name: ${nameInput.value.trim()}\nEmail: ${emailInput.value.trim()}\n\n${msgInput.value.trim()}`);
+    window.location.href = `mailto:sonuhn0011@gmail.com?subject=${subject}&body=${body}`;
     form.reset();
     [nameInput, emailInput, msgInput].forEach((input) => input.setAttribute("aria-invalid", "false"));
     if (submitBtn) submitBtn.disabled = false;
@@ -192,9 +212,10 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  /* Ignore empty placeholder hrefs (href="#" would make querySelector throw). */
+  /* Smooth-scroll internal links while preserving modifier-click behavior. */
   document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
     anchor.addEventListener("click", (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const href = anchor.getAttribute("href");
       if (!href || href === "#") return;
       const target = document.getElementById(decodeURIComponent(href.slice(1)));

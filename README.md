@@ -47,14 +47,12 @@ portfolio-website-sonu-main/
 ├── style.css        — All styles with CSS variables
 ├── script.js        — All JS features (modular, clean)
 ├── profile.jpg      — Your profile photo
-├── resume.pdf       — Add your resume here!
 └── README.md        — This file
 ```
 
 ## 📝 To Do (Your Part)
-- Replace `resume.pdf` with your actual resume
-- Update LinkedIn URL in index.html
-- For a working contact form, integrate **EmailJS** or **Formspree**
+- Update the project list as you publish more work
+- Connect a form service if you want submissions without an email app
 
 ## 🌐 Deployment
 Deploy for free on **GitHub Pages**, **Netlify**, or **Vercel**.

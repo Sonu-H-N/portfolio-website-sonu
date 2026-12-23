@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body class="dark-mode">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
  
   <!-- ===== PRELOADER ===== -->
   <div id="preloader">
@@ -38,7 +39,7 @@
   <div class="cursor-ring" id="cursorRing"></div>
  
   <!-- ===== THEME TOGGLE ===== -->
-  <button id="theme-toggle" class="theme-btn" aria-label="Toggle theme">
+  <button id="theme-toggle" class="theme-btn" aria-label="Switch to light theme" aria-pressed="false">
     <i class="fas fa-moon" id="theme-icon"></i>
   </button>
  
@@ -51,7 +52,7 @@
   <nav class="navbar" id="navbar">
     <a href="#home" class="logo">Sonu<span class="accent">.</span></a>
  
-    <button class="menu-toggle" id="menu-toggle" aria-label="Open menu">
+    <button class="menu-toggle" id="menu-toggle" aria-label="Open menu" aria-controls="nav-links" aria-expanded="false">
       <span></span><span></span><span></span>
     </button>
  
@@ -66,6 +67,7 @@
   </nav>
  
   <!-- ===== HERO ===== -->
+  <main id="main-content">
   <section id="home" class="hero section">
     <div class="hero-bg-grid"></div>
     <div class="hero-content">
@@ -77,8 +79,8 @@
         </p>
         <p class="hero-desc">Building responsive, modern, and accessible web experiences — one line of code at a time.</p>
         <div class="hero-buttons">
-          <a href="resume.pdf" class="btn btn-primary" download>
-            <i class="fas fa-download"></i> Resume
+          <a href="https://github.com/Sonu-H-N" class="btn btn-primary" target="_blank" rel="noopener noreferrer">
+            <i class="fab fa-github"></i> GitHub
           </a>
           <a href="#contact" class="btn btn-outline">
             <i class="fas fa-envelope"></i> Hire Me
@@ -88,9 +90,9 @@
           </a>
         </div>
         <div class="social-links">
-          <a href="https://github.com/Sonu-H-N" target="_blank" aria-label="GitHub"><i class="fab fa-github"></i></a>
+          <a href="https://github.com/Sonu-H-N" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fab fa-github"></i></a>
           <a href="mailto:sonuhn0011@gmail.com" aria-label="Email"><i class="fas fa-envelope"></i></a>
-          <a href="https://linkedin.com" target="_blank" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+          <a href="https://github.com/Sonu-H-N/calculator-app" target="_blank" rel="noopener noreferrer" aria-label="Calculator project"><i class="fas fa-calculator"></i></a>
         </div>
       </div>
       <div class="hero-image-wrap">
@@ -166,12 +168,12 @@
       <div class="section-label">What I Know</div>
       <h2 class="section-title">My <span class="accent">Skills</span></h2>
  
-      <div class="skills-tabs">
-        <button class="tab-btn active" data-tab="tech">Technical</button>
-        <button class="tab-btn" data-tab="tools">Tools</button>
+      <div class="skills-tabs" role="tablist" aria-label="Skill categories">
+        <button class="tab-btn active" id="tab-tech-btn" role="tab" aria-selected="true" aria-controls="tab-tech" data-tab="tech">Technical</button>
+        <button class="tab-btn" id="tab-tools-btn" role="tab" aria-selected="false" aria-controls="tab-tools" data-tab="tools">Tools</button>
       </div>
  
-      <div class="tab-content active" id="tab-tech">
+      <div class="tab-content active" id="tab-tech" role="tabpanel" aria-labelledby="tab-tech-btn" tabindex="0">
         <div class="skills-grid">
           <div class="skill-item">
             <div class="skill-icon" style="background:#e34c26;"><i class="fab fa-html5"></i></div>
@@ -196,7 +198,7 @@
         </div>
       </div>
  
-      <div class="tab-content" id="tab-tools">
+      <div class="tab-content" id="tab-tools" role="tabpanel" aria-labelledby="tab-tools-btn" tabindex="0" hidden>
         <div class="skills-grid">
           <div class="skill-item">
             <div class="skill-icon" style="background:#f05032;"><i class="fab fa-git-alt"></i></div>
@@ -235,7 +237,7 @@
           <div class="project-header">
             <div class="project-icon"><i class="fas fa-calculator"></i></div>
             <div class="project-links">
-              <a href="https://github.com/Sonu-H-N/calculator-app" target="_blank" aria-label="GitHub">
+              <a href="https://github.com/Sonu-H-N/calculator-app" target="_blank" rel="noopener noreferrer" aria-label="Calculator app GitHub repository">
                 <i class="fab fa-github"></i>
               </a>
             </div>
@@ -245,7 +247,7 @@
           <div class="project-tags">
             <span>HTML</span><span>CSS</span><span>JavaScript</span>
           </div>
-          <a href="https://github.com/Sonu-H-N/calculator-app" class="project-cta" target="_blank">
+          <a href="https://github.com/Sonu-H-N/calculator-app" class="project-cta" target="_blank" rel="noopener noreferrer">
             View Project <i class="fas fa-arrow-right"></i>
           </a>
         </div>
@@ -255,8 +257,8 @@
           <div class="project-header">
             <div class="project-icon"><i class="fas fa-user-circle"></i></div>
             <div class="project-links">
-              <a href="#" aria-label="GitHub"><i class="fab fa-github"></i></a>
-              <a href="#" aria-label="Live"><i class="fas fa-external-link-alt"></i></a>
+              <a href="https://github.com/Sonu-H-N/portfolio-website-sonu" target="_blank" rel="noopener noreferrer" aria-label="Portfolio GitHub repository"><i class="fab fa-github"></i></a>
+              <a href="#home" aria-label="View portfolio hero"><i class="fas fa-external-link-alt"></i></a>
             </div>
           </div>
           <h3>Portfolio Website</h3>
@@ -328,18 +330,18 @@
                 <span>sonuhn0011@gmail.com</span>
               </div>
             </a>
-            <a href="https://github.com/Sonu-H-N" target="_blank" class="contact-item">
+            <a href="https://github.com/Sonu-H-N" target="_blank" rel="noopener noreferrer" class="contact-item">
               <div class="contact-item-icon"><i class="fab fa-github"></i></div>
               <div>
                 <strong>GitHub</strong>
                 <span>Sonu-H-N</span>
               </div>
             </a>
-            <a href="https://linkedin.com" target="_blank" class="contact-item">
-              <div class="contact-item-icon"><i class="fab fa-linkedin-in"></i></div>
+            <a href="mailto:sonuhn0011@gmail.com?subject=Project%20or%20collaboration" class="contact-item">
+              <div class="contact-item-icon"><i class="fas fa-comments"></i></div>
               <div>
-                <strong>LinkedIn</strong>
-                <span>Connect with me</span>
+                <strong>Collaboration</strong>
+                <span>Start a conversation</span>
               </div>
             </a>
           </div>
@@ -372,6 +374,8 @@
     </div>
   </section>
  
+  </main>
+
   <!-- ===== FOOTER ===== -->
   <footer class="footer">
     <div class="container">
@@ -379,9 +383,8 @@
         <span class="logo">Sonu<span class="accent">.</span></span>
         <p>© 2026 Sonu H N &nbsp;·&nbsp; Built with <span class="accent">❤️</span> and lots of ☕</p>
         <div class="footer-links">
-          <a href="https://github.com/Sonu-H-N" target="_blank"><i class="fab fa-github"></i></a>
+          <a href="https://github.com/Sonu-H-N" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fab fa-github"></i></a>
           <a href="mailto:sonuhn0011@gmail.com"><i class="fas fa-envelope"></i></a>
-          <a href="https://linkedin.com" target="_blank"><i class="fab fa-linkedin-in"></i></a>
         </div>
       </div>
     </div>
